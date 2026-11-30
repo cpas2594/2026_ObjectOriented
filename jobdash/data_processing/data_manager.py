@@ -13,15 +13,12 @@ from collections import defaultdict
 from datetime import date
 from typing import Iterable, Optional
 
-from ..config import SEOUL_DISTRICTS
 from ..models import JobPosting
 from .csv_loader import CSVDataLoader, Source
 from .data_cleaner import DataCleaner
 
 
 class JobDataManager:
-    SEOUL_DISTRICTS = SEOUL_DISTRICTS
-
     def __init__(self, jobs: Optional[Iterable[JobPosting]] = None) -> None:
         self._jobs: list[JobPosting] = list(jobs or [])
         self.load_report: dict = {}

@@ -5,9 +5,9 @@
 import streamlit as st
 
 from ..config import SEOUL_DISTRICTS
+from . import state
 from .sidebar import render_data_source, render_filters
-from .views import comparison, district_detail, overview
-from .views.search import JobSearch
+from .views import JobSearch, comparison, district_detail, overview
 
 
 class MainDashboard:
@@ -40,21 +40,35 @@ class MainDashboard:
         self.filters = render_filters(self.manager).as_dict()
         self.filtered = self.manager.filter_jobs(**self.filters)
 
+    # ---------- 탭끼리 공유하는 상태: 선택된 자치구 ----------
     def _init_state(self) -> None:
-        """지도에서 고른 자치구를 여러 탭이 함께 쓰도록 session_state에 둔다."""
-        if "district" not in st.session_state:
-            st.session_state.district = self.DEFAULT_DISTRICT
+        """선택된 자치구를 여러 탭이 함께 쓰도록 session_state에 둔다. (키 이름: ui/state.py)"""
+        st.session_state.setdefault(state.DISTRICT, self.DEFAULT_DISTRICT)
+
+    @property
+    def selected_district(self) -> str:
+        return st.session_state[state.DISTRICT]
+
+    def select_district(self, district: str) -> bool:
+        """선택된 자치구를 바꾼다. 실제로 바뀌었으면 True."""
+        if district not in self.districts or district == self.selected_district:
+            return False
+        st.session_state[state.DISTRICT] = district
+        return True
 
     def _render_header(self) -> None:
         st.title(self.TITLE)
 
     def _render_tabs(self) -> None:
+        """탭 순서가 중요하다: 지도 클릭을 반영한 뒤에 자치구 상세의 선택 상자를 그려야 한다."""
         tab_map, tab_detail, tab_compare, tab_search = st.tabs(list(self.TABS))
         with tab_map:
-            overview.render(self.filtered, self.districts)
+            clicked = overview.render(self.filtered, self.districts)
+            if clicked and self.select_district(clicked):
+                st.toast(f"{clicked}를 선택했습니다. '자치구 상세' 탭에서 확인하세요.")
         with tab_detail:
-            district_detail.render(self.manager, self.filtered, self.districts)
+            district_detail.render(self.manager, self.filtered, self.districts, district_key=state.DISTRICT)
         with tab_compare:
-            comparison.render(self.manager, self.filtered, self.districts)
+            comparison.render(self.manager, self.filtered, self.districts, selected=self.selected_district)
         with tab_search:
             JobSearch(self.manager, self.districts).render(self.filters)

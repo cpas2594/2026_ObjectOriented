@@ -15,6 +15,7 @@ import re
 from datetime import date
 from typing import Optional
 
+from ..config import ALL
 from .job_codes import IT_GROUP_CODES, IT_KEYWORDS, IT_SEARCH_TERMS, job_group_name
 
 
@@ -29,8 +30,7 @@ class JobPosting:
         "employment", "headcount", "deadline", "district", "description", "job_code",
     )
 
-    # 한국고용직업분류(KECO) 중분류: 직종코드 앞 두 자리 → 직종 분류 이름
-
+    # 직종코드 → 직종 분류 표는 job_codes.py에 있다.
     COLLEGE_KEYWORDS = ("대졸", "대학", "학사", "석사", "박사")
 
     # ── 생성자 ──────────────────────────────────────────────────────
@@ -257,7 +257,7 @@ class JobPosting:
             (district, self._district),
         )
         return all(
-            wanted in (None, "", "전체") or wanted == actual
+            wanted in (None, "", ALL) or wanted == actual
             for wanted, actual in checks
         )
 

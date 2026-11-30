@@ -59,6 +59,7 @@ streamlit run app.py
 │   │   └── comparison_analyzer.py  #   ComparisonAnalyzer
 │   └── ui/                         # Streamlit 화면
 │       ├── dashboard.py            #   MainDashboard (사이드바 + 탭 4개 조립)
+│       ├── state.py                #   탭끼리 공유하는 session_state 키 이름
 │       ├── resources.py            #   데이터·지도 캐시
 │       ├── charts.py               #   공통 차트
 │       ├── sidebar.py              #   데이터 선택·필터
