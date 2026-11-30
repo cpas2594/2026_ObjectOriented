@@ -11,9 +11,10 @@ from ...data_processing import JobDataManager
 from ..charts import comparison_chart
 
 
-def render(manager: JobDataManager, filtered_jobs: list, districts: list[str]) -> None:
+def render(manager: JobDataManager, filtered_jobs: list, districts: list[str], selected: str) -> None:
+    """selected: 지금 선택된 자치구 (MainDashboard가 넘김). 기준 자치구의 처음 값으로 쓴다."""
     c1, c2 = st.columns(2)
-    base = c1.selectbox("기준 자치구", districts, index=districts.index(st.session_state.district))
+    base = c1.selectbox("기준 자치구", districts, index=districts.index(selected))
     target = c2.selectbox("비교 대상", [SEOUL] + [d for d in districts if d != base])
 
     base_jobs = manager.filter_jobs(district=base, jobs=filtered_jobs)

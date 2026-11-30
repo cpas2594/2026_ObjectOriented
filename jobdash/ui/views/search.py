@@ -10,6 +10,7 @@ import streamlit as st
 from ...config import ALL
 from ...data_processing import JobDataManager
 from ...models import JobPosting
+from .. import state
 
 
 class JobSearch:
@@ -31,8 +32,8 @@ class JobSearch:
         "모집인원 많은순": lambda job: (job.is_expired(), -job.headcount),
         "회사명순": lambda job: (job.is_expired(), job.company),
     }
-    AREA_KEY = "search_area"                 # 지역 선택 상자의 session_state 키
-    LAST_MAP_KEY = "search_last_district"    # 검색 탭이 마지막으로 본 '지도에서 고른 구'
+    AREA_KEY = state.SEARCH_AREA                 # 지역 선택 상자의 session_state 키
+    LAST_MAP_KEY = state.SEARCH_LAST_DISTRICT    # 검색 탭이 마지막으로 본 '지도에서 고른 구'
     ROW_HEIGHT, MAX_TABLE_HEIGHT = 35, 420
 
     def __init__(self, manager: JobDataManager, districts: list[str]):
@@ -129,7 +130,7 @@ class JobSearch:
         keyword = c1.text_input(
             "검색어", placeholder="예: 요양 야간, 바리스타 신입 (띄어 쓰면 모든 단어 포함)",
         )
-        self.follow_map_selection(st.session_state, st.session_state.get("district", ""))
+        self.follow_map_selection(st.session_state, st.session_state.get(state.DISTRICT, ""))
         area = c2.selectbox("지역", [ALL] + self._districts, key=self.AREA_KEY)
         order = c3.selectbox("정렬", list(self.SORT_OPTIONS))
         return keyword, area, order
@@ -176,8 +177,3 @@ class JobSearch:
                 st.divider()
                 st.caption("직무내용")
                 st.markdown(md(job.description))
-
-
-def render(manager: JobDataManager, filters: dict, districts: list[str]) -> None:
-    """다른 탭과 같은 모양(views.xxx.render)으로도 부를 수 있게 남겨둔 함수."""
-    JobSearch(manager, districts).render(filters)
