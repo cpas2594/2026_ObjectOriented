@@ -88,6 +88,8 @@ streamlit run app.py
 | `JobSearch` | 검색 탭: 검색어·지역·정렬 입력, 결과 표, 클릭한 공고의 상세 정보 | 단일 책임(첫 검색어·필터·지역 검색은 `JobDataManager.search_jobs()`에 위임하고, 나머지 검색어 확인·정렬·화면 표시를 맡음), 클래스 변수(`TABLE_COLUMNS`, `SORT_OPTIONS`), 클래스 메서드(`sort_jobs`, `follow_map_selection`), 정적 메서드(`split_keywords`, `badges`) |
 | `MainDashboard` | 사이드바와 탭 4개를 조립하고, 탭끼리 공유하는 선택 자치구 상태 관리 | 컴포지션, 단일 책임 |
 
+탭 화면 중 '채용공고 검색'만 클래스(`JobSearch`)이고 나머지 세 탭은 `render()` 함수입니다. 정렬 기준·표 설정 같은 자기 설정과 화면과 분리해 테스트할 기능(검색어 나누기, 정렬, 지도 선택 따라가기)을 가진 화면은 클래스로, 분석기 결과를 그리기만 하는 화면은 함수로 만들었습니다.
+
 ## 객체 간 상호작용
 
 1. **데이터 로딩**: `JobDataManager.load()`가 `CSVDataLoader`로 CSV를 읽고, 각 행을 `DataCleaner.clean_row()`로 정리한 뒤 `JobPosting.from_row()`로 객체를 만들어 list에 저장
